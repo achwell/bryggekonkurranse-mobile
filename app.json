@@ -1,0 +1,1 @@
+{"expo":{"name":"Bryggerkonkurranse","slug":"bryggerkonkurranse","scheme":"bryggerkonkurranse","version":"1.0.0","orientation":"portrait","ios":{"supportsTablet":true},"android":{"package":"no.bryggerkonkurranse.mobile"},"plugins":["expo-secure-store"]}}
