@@ -25,7 +25,7 @@ function getDefaultHost() {
 }
 
 function AppContent() {
-    const [host, setHost] = useState(getDefaultHost), [email, setEmail] = useState(""), [password, setPassword] = useState(""), [logged, setLogged] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(""), [tab, setTab] = useState("Konkurranser"), [competitions, setCompetitions] = useState<Item[]>([]), [competition, setCompetition] = useState<Item | null>(null), [items, setItems] = useState<Item[]>([]), [styles, setStyles] = useState<EntryStyle[]>([]), [name, setName] = useState(""), [styleId, setStyleId] = useState(""), [abv, setAbv] = useState(""), [ibu, setIbu] = useState(""), [ebc, setEbc] = useState(""), [brewDate, setBrewDate] = useState(""), [productionDate, setProductionDate] = useState(""), [sweetness, setSweetness] = useState(""), [carbonation, setCarbonation] = useState(""), [score, setScore] = useState(""), [feedback, setFeedback] = useState("");
+    const [host, setHost] = useState(getDefaultHost), [email, setEmail] = useState(""), [password, setPassword] = useState(""), [logged, setLogged] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(""), [tab, setTab] = useState("Competitions"), [competitions, setCompetitions] = useState<Item[]>([]), [competition, setCompetition] = useState<Item | null>(null), [items, setItems] = useState<Item[]>([]), [styles, setStyles] = useState<EntryStyle[]>([]), [name, setName] = useState(""), [styleId, setStyleId] = useState(""), [abv, setAbv] = useState(""), [ibu, setIbu] = useState(""), [ebc, setEbc] = useState(""), [brewDate, setBrewDate] = useState(""), [productionDate, setProductionDate] = useState(""), [sweetness, setSweetness] = useState(""), [carbonation, setCarbonation] = useState(""), [score, setScore] = useState(""), [feedback, setFeedback] = useState("");
     const [catalogReady, setCatalogReady] = useState(false);
     const api = createApiClient(host);
     const call = api.request;
@@ -67,13 +67,13 @@ function AppContent() {
         setCompetition(c);
         setError("");
         try {
-            if (tab === "Påmelding") {
+            if (tab === "Entries") {
                 const [a, b] = await Promise.all([call(`/competitions/${c.id}/entries`), call(`/competitions/${c.id}/entries/styles`)]);
                 setItems(a);
                 setStyles(b);
-            } else if (tab === "Dømming") {
+            } else if (tab === "Judging") {
                 setItems(await call(`/competitions/${c.id}/judge-assignments`));
-            } else if (tab === "Resultater") {
+            } else if (tab === "Results") {
                 const r = await call(`/competitions/${c.id}/results`);
                 setItems(r.entries ?? r.results ?? r.rounds ?? []);
             } else {
