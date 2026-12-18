@@ -28,4 +28,4 @@ export type EntryStyle = {
     ebcMax?: number | null;
 };
 
-export type CompetitionTab = "Konkurranser" | "Påmelding" | "Dømming" | "Resultater";
+export type CompetitionTab = "Competitions" | "Entries" | "Judging" | "Results";
