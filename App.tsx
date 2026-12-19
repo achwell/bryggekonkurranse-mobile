@@ -12,6 +12,7 @@ import type { CompetitionItem as Item, EntryStyle } from "./types";
 import { languageFromDevice, loadMessages, t } from "./i18n";
 
 const fallbackHost = "http://192.168.10.154:8080";
+type PagedList<T> = { items: T[]; page: number; size: number; totalItems: number; totalPages: number };
 
 function getDefaultHost() {
     const devServer = Constants.expoConfig?.hostUri;
@@ -27,6 +28,11 @@ function getDefaultHost() {
 function AppContent() {
     const [host, setHost] = useState(getDefaultHost), [email, setEmail] = useState(""), [password, setPassword] = useState(""), [logged, setLogged] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(""), [tab, setTab] = useState("Competitions"), [competitions, setCompetitions] = useState<Item[]>([]), [competition, setCompetition] = useState<Item | null>(null), [items, setItems] = useState<Item[]>([]), [styles, setStyles] = useState<EntryStyle[]>([]), [name, setName] = useState(""), [styleId, setStyleId] = useState(""), [abv, setAbv] = useState(""), [ibu, setIbu] = useState(""), [ebc, setEbc] = useState(""), [brewDate, setBrewDate] = useState(""), [productionDate, setProductionDate] = useState(""), [sweetness, setSweetness] = useState(""), [carbonation, setCarbonation] = useState(""), [score, setScore] = useState(""), [feedback, setFeedback] = useState("");
     const [catalogReady, setCatalogReady] = useState(false);
+    const [listPage, setListPage] = useState(0);
+    const [listSize, setListSize] = useState(10);
+    const [totalPages, setTotalPages] = useState(0);
+    const [listSearch, setListSearch] = useState("");
+    const [listDirection, setListDirection] = useState<"asc" | "desc">("asc");
     const api = createApiClient(host);
     const call = api.request;
 
@@ -49,9 +55,13 @@ function AppContent() {
         }
     }
 
-    async function competitionsLoad() {
+    async function competitionsLoad(page = 0, search = listSearch, direction = listDirection, size = listSize) {
         try {
-            setCompetitions(await call("/competitions"));
+            const query = new URLSearchParams({ page: String(page), size: String(size), sort: "name", direction, search });
+            const response = await call(`/competitions/page?${query}`) as PagedList<Item>;
+            setCompetitions(response.items);
+            setListPage(response.page);
+            setTotalPages(response.totalPages);
         } catch (e) {
             setError((e as Error).message);
         }
@@ -63,19 +73,31 @@ function AppContent() {
         }
     }, [logged]);
 
-    async function select(c: Item) {
+    async function select(c: Item, page = 0, search = listSearch, direction = listDirection, size = listSize) {
         setCompetition(c);
         setError("");
         try {
+            const query = new URLSearchParams({ page: String(page), size: String(size), sort: "name", direction, search });
             if (tab === "Entries") {
-                const [a, b] = await Promise.all([call(`/competitions/${c.id}/entries`), call(`/competitions/${c.id}/entries/styles`)]);
-                setItems(a);
+                const [a, b] = await Promise.all([
+                    call(`/competitions/${c.id}/entries/page?${query}`) as Promise<PagedList<Item>>,
+                    call(`/competitions/${c.id}/entries/styles`)
+                ]);
+                setItems(a.items);
+                setListPage(a.page);
+                setTotalPages(a.totalPages);
                 setStyles(b);
             } else if (tab === "Judging") {
-                setItems(await call(`/competitions/${c.id}/judge-assignments`));
+                const response = await call(`/competitions/${c.id}/judge-assignments/page?${query}`) as PagedList<Item>;
+                setItems(response.items);
+                setListPage(response.page);
+                setTotalPages(response.totalPages);
             } else if (tab === "Results") {
-                const r = await call(`/competitions/${c.id}/results`);
-                setItems(r.entries ?? r.results ?? r.rounds ?? []);
+                const resultQuery = new URLSearchParams({ page: String(page), size: String(size), sort: "rank", direction, search });
+                const r = await call(`/competitions/${c.id}/results/page?${resultQuery}`) as PagedList<Item>;
+                setItems(r.items);
+                setListPage(r.page);
+                setTotalPages(r.totalPages);
             } else {
                 setItems([]);
             }
@@ -113,7 +135,7 @@ function AppContent() {
             setName("");
             setAbv(""); setIbu(""); setEbc(""); setBrewDate(""); setProductionDate(""); setSweetness(""); setCarbonation("");
             setError(t("mobileEntrySubmitted"));
-            await select(competition);
+            await select(competition, listPage);
         } catch (e) {
             setError((e as Error).message);
         }
@@ -128,7 +150,7 @@ function AppContent() {
             setError(t("mobileReviewSaved"));
             setScore("");
             setFeedback("");
-            await select(competition);
+            await select(competition, listPage);
         } catch (e) {
             setError((e as Error).message);
         }
@@ -140,7 +162,7 @@ function AppContent() {
     if (!logged) {
         return <LoginScreen host={host} email={email} password={password} busy={busy} error={error} onHostChange={setHost} onEmailChange={setEmail} onPasswordChange={setPassword} onLogin={login} />;
     }
-    return <SafeAreaView style={s.page}><View style={s.heroSmall}><Text style={s.brand}>{t("mobileBrand")}</Text><Text style={s.light}>{t("mobileTagline")}</Text></View><CompetitionTabs active={tab as CompetitionTab} onSelect={selectedTab => { setTab(selectedTab); setCompetition(null); setError(""); }} /><ScrollView contentContainerStyle={s.pad}>{competition ? <CompetitionDetail competition={competition} tab={tab as CompetitionTab} items={items} styles={styles} name={name} styleId={styleId} abv={abv} ibu={ibu} ebc={ebc} brewDate={brewDate} productionDate={productionDate} sweetness={sweetness} carbonation={carbonation} score={score} feedback={feedback} onBack={() => setCompetition(null)} onNameChange={setName} onStyleSelect={setStyleId} onAbvChange={setAbv} onIbuChange={setIbu} onEbcChange={setEbc} onBrewDateChange={setBrewDate} onProductionDateChange={setProductionDate} onSweetnessChange={setSweetness} onCarbonationChange={setCarbonation} onScoreChange={setScore} onFeedbackChange={setFeedback} onSubmitBeer={submitBeer} onSaveReview={saveReview} /> : <CompetitionList title={t(tabMessages[tab as CompetitionTab])} competitions={competitions} onSelect={select} />}{error !== "" && <Message error={error} />}</ScrollView><Pressable style={s.logout} onPress={async () => {
+    return <SafeAreaView style={s.page}><View style={s.heroSmall}><Text style={s.brand}>{t("mobileBrand")}</Text><Text style={s.light}>{t("mobileTagline")}</Text></View><CompetitionTabs active={tab as CompetitionTab} onSelect={selectedTab => { setTab(selectedTab); setCompetition(null); setError(""); setListPage(0); setListSize(10); setListSearch(""); setListDirection("asc"); void competitionsLoad(0, "", "asc", 10); }} /><ScrollView contentContainerStyle={s.pad}>{competition ? <CompetitionDetail competition={competition} tab={tab as CompetitionTab} items={items} styles={styles} name={name} styleId={styleId} abv={abv} ibu={ibu} ebc={ebc} brewDate={brewDate} productionDate={productionDate} sweetness={sweetness} carbonation={carbonation} score={score} feedback={feedback} page={listPage} totalPages={totalPages} size={listSize} search={listSearch} direction={listDirection} onSearchChange={value => { setListSearch(value); void select(competition, 0, value, listDirection); }} onDirectionChange={value => { setListDirection(value); void select(competition, 0, listSearch, value); }} onPageChange={value => { void select(competition, value); }} onSizeChange={size => { setListSize(size); setListPage(0); void select(competition, 0, listSearch, listDirection, size); }} onBack={() => { setCompetition(null); void competitionsLoad(0); }} onNameChange={setName} onStyleSelect={setStyleId} onAbvChange={setAbv} onIbuChange={setIbu} onEbcChange={setEbc} onBrewDateChange={setBrewDate} onProductionDateChange={setProductionDate} onSweetnessChange={setSweetness} onCarbonationChange={setCarbonation} onScoreChange={setScore} onFeedbackChange={setFeedback} onSubmitBeer={submitBeer} onSaveReview={saveReview} /> : <CompetitionList title={t(tabMessages[tab as CompetitionTab])} competitions={competitions} page={listPage} totalPages={totalPages} size={listSize} search={listSearch} direction={listDirection} onSearchChange={value => { setListSearch(value); void competitionsLoad(0, value, listDirection); }} onDirectionChange={value => { setListDirection(value); void competitionsLoad(0, listSearch, value); }} onPageChange={value => { void competitionsLoad(value); }} onSizeChange={size => { setListSize(size); setListPage(0); void competitionsLoad(0, listSearch, listDirection, size); }} onSelect={select} />}{error !== "" && <Message error={error} />}</ScrollView><Pressable style={s.logout} onPress={async () => {
         try {
             await call("/auth/logout", { method: "POST" });
         } catch {

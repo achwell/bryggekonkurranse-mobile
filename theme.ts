@@ -68,13 +68,22 @@ export const competitionDetailStyles = StyleSheet.create({
     card: { backgroundColor: colors.white, borderRadius: 15, padding: 16, marginTop: 13, borderColor: colors.border, borderWidth: 1 },
     name: { fontSize: 17, fontWeight: "800", color: colors.forest },
     hint: { color: colors.muted, marginTop: 6, fontSize: 14 },
+    controls: { backgroundColor: colors.white, borderRadius: 12, padding: 12, marginTop: 12 },
+    label: { fontSize: 13, fontWeight: "700", color: "#46514a", marginTop: 8, marginBottom: 5 },
+    input: { backgroundColor: colors.white, borderRadius: 8, borderWidth: 1, borderColor: colors.border, padding: 10, fontSize: 16 },
+    pagination: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 10 },
+    controlButton: { padding: 9, borderRadius: 8, borderWidth: 1, borderColor: colors.border },
 });
 
 export const competitionListStyles = StyleSheet.create({
     title: { fontSize: 27, fontWeight: "800", color: colors.forest, marginTop: 14, marginBottom: 6 },
     hint: { color: colors.muted, marginTop: 6, fontSize: 14 },
     card: { backgroundColor: colors.white, borderRadius: 15, padding: 16, marginTop: 13, borderColor: colors.border, borderWidth: 1 },
-    name: { fontSize: 17, fontWeight: "800", color: colors.forest }
+    name: { fontSize: 17, fontWeight: "800", color: colors.forest },
+    label: { fontSize: 13, fontWeight: "700", color: "#46514a", marginTop: 8, marginBottom: 5 },
+    input: { backgroundColor: colors.white, borderRadius: 8, borderWidth: 1, borderColor: colors.border, padding: 10, fontSize: 16 },
+    pagination: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 10 },
+    controlButton: { padding: 9, borderRadius: 8, borderWidth: 1, borderColor: colors.border },
 });
 
 export const competitionTabStyles = StyleSheet.create({

@@ -1,5 +1,6 @@
 export type CompetitionItem = {
     id: string;
+    entryId?: string;
     name?: string;
     title?: string;
     status?: string;
@@ -10,6 +11,9 @@ export type CompetitionItem = {
     score?: number;
     points?: number;
     rank?: number;
+    averageScore?: number;
+    reviewCount?: number;
+    style?: { name?: string };
     award?: string;
 };
 
